@@ -26,6 +26,8 @@
     let
       system = "x86_64-linux";
 
+      permittedInsecurePackages = [ "keybase-gui-6.5.1" ];
+
       overlays = [
         (final: prev: {
           unstable = import nixpkgs-unstable {
@@ -59,6 +61,7 @@
         inherit system;
         inherit overlays;
         config.allowUnfree = true;
+        config.permittedInsecurePackages = permittedInsecurePackages;
       };
     in
     {
@@ -70,7 +73,10 @@
             ./hosts/kernelpanic/hardware.nix
             ./modules/services/containers.nix
 
-            { nixpkgs.overlays = overlays; }
+            {
+              nixpkgs.overlays = overlays;
+              nixpkgs.config.permittedInsecurePackages = permittedInsecurePackages;
+            }
 
             home-manager.nixosModules.home-manager
             {

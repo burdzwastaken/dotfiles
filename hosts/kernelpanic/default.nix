@@ -7,12 +7,7 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  nixpkgs.config = {
-    allowUnfree = true;
-    permittedInsecurePackages = [
-      "keybase-gui-6.5.1"
-    ];
-  };
+  nixpkgs.config.allowUnfree = true;
 
   time.timeZone = "Asia/Singapore";
 

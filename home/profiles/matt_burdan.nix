@@ -205,6 +205,4 @@
       };
     };
   };
-
-  nixpkgs.config.allowUnfree = true;
 }
