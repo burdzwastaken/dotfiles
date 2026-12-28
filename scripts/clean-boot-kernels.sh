@@ -10,15 +10,20 @@ Safely recover space from mirrored NixOS GRUB EFI partitions.
 
 Default behavior is a dry run. Set DELETE=1 to remove unreferenced files:
 
-  ./scripts/clean-boot-kernels.sh 5
-  DELETE=1 ./scripts/clean-boot-kernels.sh 5
+  ./scripts/clean-boot-kernels.sh 3
+  DELETE=1 ./scripts/clean-boot-kernels.sh 3
 
 The script:
-  - deletes old NixOS system generations beyond KEEP_GENERATIONS
-  - runs nix-collect-garbage -d
+  - defaults to keeping 3 system generations
+  - deletes old NixOS system generations beyond KEEP_GENERATIONS only with DELETE=1
+  - does not garbage-collect the Nix store
   - removes interrupted *.tmp files from /boot*/kernels
   - keeps files referenced by GRUB configs
   - keeps the currently running kernel version
+
+Files referenced by the installed GRUB menu are preserved even after their
+generations are removed. Rebuild successfully to update that menu and prune them.
+If /boot is already full, moving older boot files aside may be needed first.
 EOF
 }
 
@@ -27,7 +32,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   exit 0
 fi
 
-keep_generations="${1:-5}"
+keep_generations="${1:-3}"
 delete="${DELETE:-0}"
 
 if ! [[ "$keep_generations" =~ ^[0-9]+$ ]] || [[ "$keep_generations" -lt 1 ]]; then
@@ -53,8 +58,11 @@ else
   echo "Mode: dry run. Set DELETE=1 to delete unreferenced files."
 fi
 
-sudo nix-env -p /nix/var/nix/profiles/system --delete-generations "+$keep_generations"
-sudo nix-collect-garbage -d
+if [[ "$delete" == "1" ]]; then
+  sudo nix-env -p /nix/var/nix/profiles/system --delete-generations "+$keep_generations"
+else
+  echo "would run: sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +$keep_generations"
+fi
 
 # Keep files still referenced by installed GRUB configs. These names match the
 # /boot/kernels/<store-hash>-linux-<version>-bzImage and initrd files exactly.

@@ -17,7 +17,8 @@
       enable = true;
       zfsSupport = true;
       efiSupport = true;
-      configurationLimit = 5;
+      # Leave room on the 512 MiB ESP to copy a new kernel before GRUB prunes old ones.
+      configurationLimit = 3;
       mirroredBoots = [
         { devices = [ "nodev" ]; path = "/boot"; }
       ];
